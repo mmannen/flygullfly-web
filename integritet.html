@@ -7,13 +7,16 @@
 <link rel="icon" href="ikon.png">
 <link rel="apple-touch-icon" href="ikon.png">
 <link rel="stylesheet" href="stil.css">
-<script src="sprak.js"></script>
+<script src="sida.js"></script>
 </head>
 <body>
-<header class="scene">
-<nav class="languages" aria-label="Språk / Language"><a href="#sv" lang="sv">Svenska</a><a href="#en" lang="en">English</a></nav>
-<p class="logo" role="img" aria-label="Fly Gull Fly"><span>FLY</span><span class="gull">GULL</span><span>FLY</span></p>
+<div class="backdrop" aria-hidden="true"><div class="scene">
 <picture><source media="(max-width: 699px)" srcset="bild-mobil.jpg"><img src="bild-bred.jpg" alt=""></picture>
+<canvas id="canvas"></canvas>
+</div></div>
+<header>
+<p class="logo" role="img" aria-label="Fly Gull Fly"><span>FLY</span><span class="gull">GULL</span><span>FLY</span></p>
+<nav class="languages" aria-label="Språk / Language"><a href="#sv" lang="sv">Svenska</a><a href="#en" lang="en">English</a></nav>
 </header>
 <main>
 <section class="page" id="sv" lang="sv" data-title="Fly Gull Fly – Integritetspolicy">
@@ -66,5 +69,6 @@ Game Center in your phone's settings. Everything except the leaderboard works th
 </div>
 </section>
 </main>
+<script src="startscen.js" async></script>
 </body>
 </html>

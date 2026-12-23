@@ -1,0 +1,54 @@
+// Visar ett språk i taget: det i adressen (#sv eller #en), annars webbläsarens. Utan skript visas båda.
+const root = document.documentElement;
+function showLanguage() {
+  const wanted = location.hash.slice(1) || navigator.language;
+  root.lang = root.dataset.lang = wanted.startsWith('sv') ? 'sv' : 'en';
+  const page = document.getElementById(root.lang);
+  if (page) document.title = page.dataset.title;
+  for (const link of document.querySelectorAll('.languages a'))
+    link.setAttribute('aria-current', String(link.lang === root.lang));
+}
+showLanguage(); // före första bilden, så att inte båda språken hinner synas
+addEventListener('DOMContentLoaded', showLanguage);
+addEventListener('hashchange', showLanguage);
+
+// Flikarna byter bara innehållet i kortet, så att bakgrunden inte laddas om. Går det inte öppnas sidan som vanligt.
+let shown = location.pathname;
+async function showPage(url) {
+  try {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error(answer.status);
+    const next = new DOMParser().parseFromString(await answer.text(), 'text/html');
+    document.querySelector('main').replaceChildren(...next.querySelector('main').children);
+    shown = new URL(url).pathname;
+    return true;
+  } catch {
+    return false;
+  }
+}
+// till början av texten: dit där kortet är uppe och scenen står still
+function scrollToText() {
+  const travel = -parseFloat(getComputedStyle(document.querySelector('.scene')).top),
+    smooth = scrollY < travel && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({ top: travel, behavior: smooth ? 'smooth' : 'instant' });
+}
+addEventListener('click', async (event) => {
+  const link = event.target.closest?.('.tabs a, .languages a');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  if (link.closest('.languages')) {
+    history.replaceState(null, '', link.hash);
+    return showLanguage();
+  }
+  if (new URL(link.href).pathname !== shown) {
+    if (!(await showPage(link.href))) return location.assign(link.href);
+    history.pushState(null, '', link.href);
+    showLanguage();
+    document.querySelector(`#${root.lang} [aria-current="page"]`).focus({ preventScroll: true });
+  }
+  scrollToText();
+});
+addEventListener('popstate', async () => {
+  if (location.pathname !== shown && !(await showPage(location.href))) location.reload();
+  showLanguage();
+});
