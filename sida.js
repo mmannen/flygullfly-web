@@ -29,12 +29,9 @@ async function showPage(url) {
 // så långt rullar man innan kortet är uppe vid kanten
 const cardTop = () => parseFloat(getComputedStyle(document.querySelector('main')).paddingTop);
 addEventListener('scroll', () => root.classList.toggle('docked', scrollY >= cardTop() - 1), { passive: true });
-// till början av texten
-function scrollToText() {
-  const top = cardTop(),
-    smooth = scrollY < top && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' });
-}
+// Den nya texten läses från början om kortet redan är uppe. Annars ligger allt kvar: kortet flyttas bara när man rullar själv.
+const toStartOfText = () => scrollY > cardTop() && scrollTo({ top: cardTop(), behavior: 'instant' });
+history.scrollRestoration = 'manual'; // inte heller när man går bakåt mellan flikarna
 addEventListener('click', async (event) => {
   const link = event.target.closest?.('.tabs a, .languages a');
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -48,10 +45,11 @@ addEventListener('click', async (event) => {
     history.pushState(null, '', link.href);
     showLanguage();
     document.querySelector(`#${root.lang} [aria-current="page"]`).focus({ preventScroll: true });
+    toStartOfText();
   }
-  scrollToText();
 });
 addEventListener('popstate', async () => {
   if (location.pathname !== shown && !(await showPage(location.href))) location.reload();
   showLanguage();
+  toStartOfText();
 });
