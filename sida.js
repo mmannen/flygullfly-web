@@ -26,11 +26,14 @@ async function showPage(url) {
     return false;
   }
 }
-// till början av texten: dit där kortet är uppe och scenen står still
+// så långt rullar man innan kortet är uppe vid kanten
+const cardTop = () => parseFloat(getComputedStyle(document.querySelector('main')).paddingTop);
+addEventListener('scroll', () => root.classList.toggle('docked', scrollY >= cardTop() - 1), { passive: true });
+// till början av texten
 function scrollToText() {
-  const travel = -parseFloat(getComputedStyle(document.querySelector('.scene')).top),
-    smooth = scrollY < travel && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  scrollTo({ top: travel, behavior: smooth ? 'smooth' : 'instant' });
+  const top = cardTop(),
+    smooth = scrollY < top && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' });
 }
 addEventListener('click', async (event) => {
   const link = event.target.closest?.('.tabs a, .languages a');
