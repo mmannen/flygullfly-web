@@ -1,86 +1,71 @@
+/* Webbsidornas stil. Färgerna, knapparna och loggan är desamma som i spelet (web/style.css). */
+@font-face { font-family: Game; font-weight: 500; font-display: swap; src: url(typsnitt/baloo-2-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Game; font-weight: 700; font-display: swap; src: url(typsnitt/baloo-2-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Game; font-weight: 800; font-display: swap; src: url(typsnitt/baloo-2-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: Logo; font-weight: 400; font-display: swap; src: url(typsnitt/titan-one-latin-400-normal.woff2) format('woff2'); }
+
 :root {
-  color-scheme: light dark;
-  --bakgrund: #eaf4fb;
-  --kort: #fff;
-  --text: #1f1630;
-  --svag: #5b5068;
-  --lila: #6b2fa0;
+  color-scheme: dark;
+  --orange: #ff9a2e; --orange-edge: #c95f0c; --orange-ink: #5c2800;
+  --purple-light: #9442b0; --purple-edge: #512461; --purple-ink: #fbf2fd;
+  --purple: #7a2a96; --purple-dark: #3a0a2c;
+  --lilac: #e9cdf7;
+  --link: #ffc98a;
+  --water: #073a5c; /* vattnet längst ner i bilden fortsätter som sidans bakgrund */
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bakgrund: #17121f;
-    --kort: #241c30;
-    --text: #eee;
-    --svag: #b9aec6;
-    --lila: #c79cf0;
-  }
-}
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  font: 17px/1.55 system-ui, sans-serif;
-  color: var(--text);
-  background: var(--bakgrund);
-}
-main {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 32px 20px 64px;
-}
-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-header img {
-  width: 72px;
-  height: 72px;
-  border-radius: 16px;
-}
-h1 {
-  margin: 0;
-  font-size: 28px;
-}
-h2 {
-  margin: 36px 0 8px;
-  font-size: 21px;
-}
-h3 {
-  margin: 22px 0 4px;
-  font-size: 17px;
-}
-h1,
-h2,
-a {
-  color: var(--lila);
-}
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 4px 0 24px;
-  font-size: 15px;
-  font-weight: 600;
-}
-section {
-  margin-top: 20px;
-  padding: 4px 22px 18px;
-  border-radius: 14px;
-  background: var(--kort);
-}
-.lang {
-  display: inline-block;
-  margin-top: 18px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #1f1630;
-  background: #f7962e;
-}
-small {
-  color: var(--svag);
+* { box-sizing: border-box; }
+html { background: var(--water); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font: 500 17px/1.5 Game, system-ui, sans-serif; color: #fff; }
+a { color: var(--link); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Bilden från startskärmen, med loggan liten i hörnet */
+.scene { position: relative; height: clamp(300px, 90vw, 420px); overflow: hidden; }
+.scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 76%; }
+.scene::after { content: ''; position: absolute; inset: 60% 0 0; background: linear-gradient(transparent, var(--water)); }
+.logo { position: absolute; z-index: 1; left: 16px; top: max(14px, env(safe-area-inset-top)); display: flex; flex-direction: column; align-items: center; margin: 0; font: 400 21px/1.02 Logo, Game, sans-serif; white-space: nowrap; color: #fff; transform: rotate(-3deg); }
+.logo span { --block: var(--purple); text-shadow: .045em 0 0 var(--purple-dark), -.045em 0 0 var(--purple-dark), 0 -.045em 0 var(--purple-dark), .035em -.035em 0 var(--purple-dark), -.035em -.035em 0 var(--purple-dark), 0 .045em 0 var(--block), 0 .065em 0 var(--block), 0 .087em 0 var(--block), 0 .11em 0 var(--block), 0 .13em 0 var(--block), .045em .13em 0 var(--block), -.045em .13em 0 var(--block), 0 .175em 0 var(--purple-dark), .045em .165em 0 var(--purple-dark), -.045em .165em 0 var(--purple-dark); }
+.logo .gull { --block: #b85a10; font-size: 1.26em; color: var(--orange); }
+
+/* Språken */
+.languages { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; gap: 6px; }
+.languages a { min-width: 44px; padding: 9px 12px 13px; font-size: 14px; font-weight: 700; line-height: 20px; text-align: center; text-decoration: none; color: var(--purple-ink); background: var(--purple-light); border-radius: 10px; box-shadow: inset 0 -4px 0 var(--purple-edge); }
+.languages a[aria-current="true"] { color: var(--orange-ink); background: var(--orange); box-shadow: inset 0 -4px 0 var(--orange-edge); }
+
+/* Kortet, med samma flikar som i stylingstudion */
+main { position: relative; z-index: 1; max-width: 640px; margin: -64px auto 0; padding: 0 12px calc(40px + env(safe-area-inset-bottom)); }
+.page { margin-bottom: 24px; background: var(--purple); border-radius: 22px; overflow: hidden; }
+[data-lang="sv"] .page[lang="en"], [data-lang="en"] .page[lang="sv"] { display: none; }
+[data-lang] .page { scroll-margin-top: 100vh; } /* språkvalet i adressen ska inte rulla förbi bilden */
+.tabs { display: flex; gap: 4px; padding: 8px 8px 0; background: var(--purple-dark); box-shadow: inset 0 -3px 0 var(--orange); }
+.tabs a { flex: 1; padding: 11px 4px 13px; font-size: 16px; font-weight: 700; line-height: 22px; letter-spacing: .02em; text-align: center; text-transform: uppercase; text-decoration: none; color: var(--lilac); border-radius: 10px 10px 0 0; }
+.tabs a[aria-current="page"] { color: var(--orange-ink); background: var(--orange); }
+.text { padding: 22px 20px 26px; }
+h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; line-height: 1.15; }
+h2 { margin: 26px 0 4px; font-size: 19px; font-weight: 800; line-height: 1.25; }
+p { margin: 0 0 12px; }
+.text > :last-child { margin-bottom: 0; }
+.date { color: var(--lilac); font-size: 15px; }
+/* det viktigaste i policyn */
+.short { margin: 14px 0 0; padding: 14px 16px; background: var(--purple-dark); border-radius: 14px; }
+.short strong { display: block; margin-bottom: 4px; font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--orange); }
+
+/* Mejlknappen */
+.btn { display: block; margin: 16px 0 8px; padding: 12px 18px 18px; font-size: 18px; font-weight: 800; line-height: 24px; letter-spacing: .02em; text-align: center; text-transform: uppercase; text-decoration: none; color: var(--orange-ink); background: var(--orange); border-radius: 14px; box-shadow: inset 0 -6px 0 var(--orange-edge); }
+.btn:active { padding: 15px 18px; box-shadow: none; }
+.address { text-align: center; overflow-wrap: anywhere; }
+
+/* Frågorna: knappar som fälls ut */
+details { margin-top: 8px; background: var(--purple-dark); border-radius: 14px; }
+summary { position: relative; padding: 11px 46px 17px 16px; font-weight: 700; line-height: 24px; list-style: none; cursor: pointer; color: var(--purple-ink); background: var(--purple-light); border-radius: 14px; box-shadow: inset 0 -6px 0 var(--purple-edge); }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ''; position: absolute; right: 20px; top: 16px; width: 9px; height: 9px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+details[open] summary::after { top: 21px; transform: rotate(-135deg); }
+details p { margin: 0; padding: 12px 16px 16px; }
+
+@media (min-width: 700px) {
+  .scene { height: 420px; }
+  .logo { left: 24px; top: 20px; font-size: 28px; }
+  .text { padding: 28px 32px 34px; }
+  h1 { font-size: 32px; }
 }
