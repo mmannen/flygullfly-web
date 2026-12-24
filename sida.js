@@ -30,8 +30,9 @@ async function showPage(url) {
 addEventListener('keydown', () => root.classList.add('keys'));
 addEventListener('pointerdown', () => root.classList.remove('keys'));
 
-// så långt rullar man innan kortet är uppe vid kanten
-const cardTop = () => parseFloat(getComputedStyle(document.querySelector('main')).paddingTop);
+// så långt rullar man innan kortet är uppe (--start - --dock i stil.css)
+const px = (selector, property) => parseFloat(getComputedStyle(document.querySelector(selector))[property]);
+const cardTop = () => px('main', 'paddingTop') - px('.tabs', 'top');
 addEventListener('scroll', () => root.classList.toggle('docked', scrollY >= cardTop() - 1), { passive: true });
 // Den nya texten läses från början om kortet redan är uppe. Annars ligger allt kvar: kortet flyttas bara när man rullar själv.
 const toStartOfText = () => scrollY > cardTop() && scrollTo({ top: cardTop(), behavior: 'instant' });

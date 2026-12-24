@@ -15,14 +15,19 @@
 }
 * { box-sizing: border-box; }
 /* Sidan rullar i tre steg. Först syns hela startskärmen, och bara kortets flikar sticker upp (--peek) längst ner. Allt åker upp
-   tills kortet når --pause. Där stannar scenen, medan kortet fortsätter ända upp. Sedan rullar bara texten under flikarna. */
+   tills kortet når --pause. Där stannar scenen, medan kortet fortsätter till --dock, strax under loggan och språken. Sedan
+   rullar bara texten, in under flikarna. */
 :root {
   --peek: 54px; /* precis flikarnas höjd: den orange linjen ligger mot skärmkanten */
   --pause: clamp(130px, 40svh, 400px);
+  --dock: calc(max(14px, env(safe-area-inset-top)) + 80px);
   --start: calc(100svh - var(--peek));
   --travel: calc(var(--start) - var(--pause));
 }
-html { background: var(--water); overscroll-behavior: none; scroll-padding-top: 70px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@supports (width: round(1px, 1px)) {
+  :root { --pause: round(clamp(130px, 40svh, 400px), 1px); } /* hela punkter, så att bakgrunden blir skarp */
+}
+html { background: var(--water); overscroll-behavior: none; scroll-padding-top: calc(var(--dock) + 70px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { position: relative; margin: 0; font: 500 17px/1.5 Game, system-ui, sans-serif; color: #fff; }
 a { color: var(--link); text-underline-offset: 2px; }
 /* ramen visar var man är med tangentbordet, inte vad man har tryckt på (sida.js) */
@@ -36,22 +41,24 @@ a { color: var(--link); text-underline-offset: 2px; }
 .scene img { object-fit: cover; object-position: 50% 0; }
 .scene canvas { opacity: 0; transition: opacity .6s; }
 .scene canvas.ready { opacity: 1; }
+/* Samma scen en gång till, ovanpå kortet: bara remsan ovanför --dock, så att texten försvinner bakom flikarna. Remsan når ner
+   bakom flikarnas runda hörn. startscen.js ritar den. */
+.lid { z-index: 2; pointer-events: auto; clip-path: inset(var(--travel) 0 calc(100lvh - var(--dock) - 22px)); }
 /* Loggan, liten i hörnet */
-.logo { position: fixed; left: calc(16px + env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); display: flex; flex-direction: column; align-items: center; margin: 0; font: 400 21px/1.02 Logo, Game, sans-serif; white-space: nowrap; color: #fff; transform: rotate(-3deg); }
+.logo { position: fixed; z-index: 4; left: calc(16px + env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); display: flex; flex-direction: column; align-items: center; margin: 0; font: 400 21px/1.02 Logo, Game, sans-serif; white-space: nowrap; color: #fff; transform: rotate(-3deg); }
 .logo span { --block: var(--purple); text-shadow: .045em 0 0 var(--purple-dark), -.045em 0 0 var(--purple-dark), 0 -.045em 0 var(--purple-dark), .035em -.035em 0 var(--purple-dark), -.035em -.035em 0 var(--purple-dark), 0 .045em 0 var(--block), 0 .065em 0 var(--block), 0 .087em 0 var(--block), 0 .11em 0 var(--block), 0 .13em 0 var(--block), .045em .13em 0 var(--block), -.045em .13em 0 var(--block), 0 .175em 0 var(--purple-dark), .045em .165em 0 var(--purple-dark), -.045em .165em 0 var(--purple-dark); }
 .logo .gull { --block: #b85a10; font-size: 1.26em; color: var(--orange); }
 
 /* Språken */
-.languages { position: fixed; top: max(12px, env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); display: flex; gap: 6px; }
+.languages { position: fixed; z-index: 4; top: max(12px, env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); display: flex; gap: 6px; }
 .languages a { min-width: 44px; padding: 9px 12px 13px; font-size: 14px; font-weight: 700; line-height: 20px; text-align: center; text-decoration: none; color: var(--purple-ink); background: var(--purple-light); border-radius: 10px; box-shadow: inset 0 -4px 0 var(--purple-edge); }
 .languages a[aria-current="true"] { color: var(--orange-ink); background: var(--orange); box-shadow: inset 0 -4px 0 var(--orange-edge); }
 
 /* Kortet, med samma flikar som i stylingstudion */
-main { position: relative; z-index: 1; pointer-events: none; max-width: 640px; box-sizing: border-box; margin: 0 auto; padding: var(--start) 12px 0; }
-.page { pointer-events: auto; min-height: 100lvh; padding-bottom: env(safe-area-inset-bottom); background: var(--purple); border-radius: 22px 22px 0 0; scroll-margin-top: 200svh; /* språket i adressen ska inte rulla sidan */ }
-.docked :is(.page, .tabs) { border-radius: 0; } /* kortet är uppe vid kanten (sida.js) */
+main { pointer-events: none; max-width: 640px; box-sizing: border-box; margin: 0 auto; padding: var(--start) 12px 0; }
+.page { position: relative; pointer-events: auto; min-height: calc(100lvh - var(--dock)); padding-bottom: env(safe-area-inset-bottom); background: var(--purple); border-radius: 22px 22px 0 0; scroll-margin-top: 200svh; /* språket i adressen ska inte rulla sidan */ }
 [data-lang="sv"] .page[lang="en"], [data-lang="en"] .page[lang="sv"] { display: none; }
-.tabs { position: sticky; z-index: 2; top: 0; display: flex; gap: 4px; padding: 8px 8px 0; background: var(--purple-dark); border-radius: 22px 22px 0 0; box-shadow: inset 0 -3px 0 var(--orange); }
+.tabs { position: sticky; z-index: 3; top: var(--dock); display: flex; gap: 4px; padding: 8px 8px 0; background: var(--purple-dark); border-radius: 22px 22px 0 0; box-shadow: inset 0 -3px 0 var(--orange); }
 .tabs a { flex: 1; padding: 11px 4px 13px; font-size: 16px; font-weight: 700; line-height: 22px; letter-spacing: .02em; text-align: center; text-transform: uppercase; text-decoration: none; color: var(--lilac); border-radius: 10px 10px 0 0; }
 .tabs a[aria-current="page"] { color: var(--orange-ink); background: var(--orange); }
 .text { padding: 22px 20px 26px; }
@@ -77,8 +84,17 @@ summary::after { content: ''; position: absolute; right: 20px; top: 16px; width:
 details[open] summary::after { top: 21px; transform: rotate(-135deg); }
 details p { margin: 0; padding: 12px 16px 16px; }
 
-@media (min-width: 700px) {
+@media (min-width: 700px) and (min-height: 500px) {
+  :root { --dock: 126px; }
   .logo { left: 24px; top: 20px; font-size: 28px; }
+}
+@media (min-width: 700px) {
   .text { padding: 28px 32px 34px; }
   h1 { font-size: 32px; }
+}
+/* På en bred skärm får loggan och språken plats bredvid kortet, som då går ända upp */
+@media (min-width: 1000px) {
+  :root { --dock: 0px; }
+  .lid { display: none; }
+  .docked :is(.page, .tabs) { border-radius: 0; } /* kortet är uppe vid kanten (sida.js) */
 }
