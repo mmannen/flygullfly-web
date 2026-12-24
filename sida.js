@@ -26,6 +26,10 @@ async function showPage(url) {
     return false;
   }
 }
+// ramen runt det valda syns bara för den som använder tangentbordet
+addEventListener('keydown', () => root.classList.add('keys'));
+addEventListener('pointerdown', () => root.classList.remove('keys'));
+
 // så långt rullar man innan kortet är uppe vid kanten
 const cardTop = () => parseFloat(getComputedStyle(document.querySelector('main')).paddingTop);
 addEventListener('scroll', () => root.classList.toggle('docked', scrollY >= cardTop() - 1), { passive: true });

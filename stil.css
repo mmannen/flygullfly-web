@@ -17,7 +17,7 @@
 /* Sidan rullar i tre steg. Först syns hela startskärmen, och bara kortets flikar sticker upp (--peek) längst ner. Allt åker upp
    tills kortet når --pause. Där stannar scenen, medan kortet fortsätter ända upp. Sedan rullar bara texten under flikarna. */
 :root {
-  --peek: 57px; /* flikarna (54) och en strimma av kortet */
+  --peek: 54px; /* precis flikarnas höjd: den orange linjen ligger mot skärmkanten */
   --pause: clamp(130px, 40svh, 400px);
   --start: calc(100svh - var(--peek));
   --travel: calc(var(--start) - var(--pause));
@@ -25,7 +25,9 @@
 html { background: var(--water); overscroll-behavior: none; scroll-padding-top: 70px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { position: relative; margin: 0; font: 500 17px/1.5 Game, system-ui, sans-serif; color: #fff; }
 a { color: var(--link); text-underline-offset: 2px; }
+/* ramen visar var man är med tangentbordet, inte vad man har tryckt på (sida.js) */
 :focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+[data-lang]:not(.keys) :focus-visible { outline: none; }
 
 /* Startskärmen: spelets egen scen (startscen.js), och en stillbild medan den laddas */
 .backdrop { position: absolute; inset: 0; pointer-events: none; }
